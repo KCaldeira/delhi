@@ -14,6 +14,10 @@ def analyze_moving_window_silent(csv_file, window_size, sort_variable='T', top_n
     df['date'] = pd.to_datetime(df[['year', 'month', 'day']])
     df = df.sort_values('date').reset_index(drop=True)
 
+    # Add combined heat stress metric if needed
+    if sort_variable == 'T+Twet':
+        df['T+Twet'] = df['T'] + df['Twet']
+
     # Initialize lists to store results
     results = []
 
@@ -104,8 +108,8 @@ if __name__ == "__main__":
                        help='Minimum window size (default: 1)')
     parser.add_argument('--max-window-size', '--nmax', type=int, required=True,
                        help='Maximum window size (required)')
-    parser.add_argument('--variable', '-v', choices=['T', 'Twet'], default='T',
-                       help='Variable to use for analysis (default: T)')
+    parser.add_argument('--variable', '-v', choices=['T', 'Twet', 'T+Twet'], default='T',
+                       help='Variable to use for analysis: T, Twet, or T+Twet (default: T)')
     parser.add_argument('--top-periods', '-p', type=int, default=20,
                        help='Number of top periods to consider for each window size (default: 20)')
     parser.add_argument('--top-days', '-d', type=int, default=50,

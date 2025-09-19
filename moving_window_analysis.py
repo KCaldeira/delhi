@@ -8,7 +8,7 @@ def analyze_moving_window(csv_file, window_size=7, sort_variable='T', top_n=20):
     Parameters:
     csv_file: Path to the CSV file
     window_size: Size of the moving window in days
-    sort_variable: Variable to use for minimum calculation and sorting ('T' or 'Twet')
+    sort_variable: Variable to use for minimum calculation and sorting ('T', 'Twet', or 'T+Twet')
     top_n: Number of top periods to display
     """
     # Read the CSV file
@@ -17,6 +17,10 @@ def analyze_moving_window(csv_file, window_size=7, sort_variable='T', top_n=20):
     # Create a date column and sort by date
     df['date'] = pd.to_datetime(df[['year', 'month', 'day']])
     df = df.sort_values('date').reset_index(drop=True)
+
+    # Add combined heat stress metric if needed
+    if sort_variable == 'T+Twet':
+        df['T+Twet'] = df['T'] + df['Twet']
 
     # Initialize lists to store results
     results = []
@@ -31,12 +35,19 @@ def analyze_moving_window(csv_file, window_size=7, sort_variable='T', top_n=20):
         min_Twet = window_data['Twet'].min()
         min_sort_var = window_data[sort_variable].min()
 
+        # Add combined metric if needed
+        if sort_variable == 'T+Twet':
+            min_combined = window_data['T+Twet'].min()
+        else:
+            min_combined = None
+
         results.append({
             'start_date': start_date,
             'end_date': end_date,
             'min_T': min_T,
             'min_Twet': min_Twet,
-            'min_sort_var': min_sort_var
+            'min_sort_var': min_sort_var,
+            'min_combined': min_combined
         })
 
     # Convert to DataFrame and sort by the sorting variable (descending)
@@ -48,9 +59,14 @@ def analyze_moving_window(csv_file, window_size=7, sort_variable='T', top_n=20):
 
     # Display results
     print(f"Top {top_n} {window_size}-day periods with highest minimum {sort_variable} values:")
-    print("=" * 80)
-    print(f"{'Rank':<4} {'Start Date':<12} {'End Date':<12} {'Min T (°C)':<10} {'Min Twet (°C)':<12} {'Min {sort_variable} (°C)':<15}")
-    print("-" * 80)
+    print("=" * 90)
+
+    if sort_variable == 'T+Twet':
+        print(f"{'Rank':<4} {'Start Date':<12} {'End Date':<12} {'Min T (°C)':<10} {'Min Twet (°C)':<12} {'Min T+Twet (°C)':<15}")
+    else:
+        print(f"{'Rank':<4} {'Start Date':<12} {'End Date':<12} {'Min T (°C)':<10} {'Min Twet (°C)':<12} {'Min {sort_variable} (°C)':<15}")
+
+    print("-" * 90)
 
     for i, (_, row) in enumerate(top_periods.iterrows(), 1):
         print(f"{i:<4} {row['start_date'].strftime('%Y-%m-%d'):<12} {row['end_date'].strftime('%Y-%m-%d'):<12} "
@@ -62,8 +78,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description='Analyze N-day moving windows for temperature data')
     parser.add_argument('--window-size', '-w', type=int, default=7,
                        help='Size of the moving window in days (default: 7)')
-    parser.add_argument('--variable', '-v', choices=['T', 'Twet'], default='T',
-                       help='Variable to use for minimum calculation and sorting (default: T)')
+    parser.add_argument('--variable', '-v', choices=['T', 'Twet', 'T+Twet'], default='T',
+                       help='Variable to use for minimum calculation and sorting: T, Twet, or T+Twet (default: T)')
     parser.add_argument('--top-n', '-n', type=int, default=20,
                        help='Number of top periods to display (default: 20)')
     parser.add_argument('--csv-file', '-f', default='Delhi_dailymean_summary.csv',

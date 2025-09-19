@@ -49,7 +49,7 @@ python moving_window_analysis.py -w 5 -v T -n 20
 
 **Parameters:**
 - `--window-size, -w`: Size of moving window in days (default: 7)
-- `--variable, -v`: Variable to analyze - 'T' or 'Twet' (default: 'T')
+- `--variable, -v`: Variable to analyze - 'T', 'Twet', or 'T+Twet' (default: 'T')
 - `--top-n, -n`: Number of top periods to display (default: 20)
 - `--csv-file, -f`: Path to CSV file (default: 'Delhi_dailymean_summary.csv')
 
@@ -79,7 +79,7 @@ python weighted_day_ranking.py --min-window-size 1 --max-window-size 7 --top-day
 **Parameters:**
 - `--min-window-size, --nmin`: Minimum window size (default: 1)
 - `--max-window-size, --nmax`: Maximum window size (required)
-- `--variable, -v`: Variable to analyze - 'T' or 'Twet' (default: 'T')
+- `--variable, -v`: Variable to analyze - 'T', 'Twet', or 'T+Twet' (default: 'T')
 - `--top-periods, -p`: Number of top periods per window size (default: 20)
 - `--top-days, -d`: Number of top days to display in final ranking (default: 50)
 - `--csv-file, -f`: Path to CSV file (default: 'Delhi_dailymean_summary.csv')
