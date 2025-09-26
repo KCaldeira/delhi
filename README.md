@@ -32,19 +32,21 @@ python hottest_days.py
 
 ### 2. `moving_window_analysis.py`
 
-Analyzes N-day moving windows to find periods with the highest minimum temperatures across consecutive days.
+Analyzes N-day moving windows to find periods with the highest minimum or mean temperatures across consecutive days.
 
 **Usage:**
 ```bash
-# Default: 7-day window, sorted by temperature
+# Default: 7-day window, sorted by temperature (minimum values)
 python moving_window_analysis.py
 
-# Hottest weeks
+# Find periods with highest minimum temperatures
 python moving_window_analysis.py --window-size 7 --variable 'T' --top-n 20
-python moving_window_analysis.py --window-size 7 --variable 'Twet' --top-n 20
+
+# Find periods with highest mean temperatures
+python moving_window_analysis.py --window-size 7 --variable 'T' --top-n 20 --use-mean
 
 # Short form arguments
-python moving_window_analysis.py -w 5 -v T -n 20
+python moving_window_analysis.py -w 5 -v T -n 20 -m
 ```
 
 **Parameters:**
@@ -52,10 +54,11 @@ python moving_window_analysis.py -w 5 -v T -n 20
 - `--variable, -v`: Variable to analyze - 'T', 'Twet', or 'T+Twet' (default: 'T')
 - `--top-n, -n`: Number of top periods to display (default: 20)
 - `--csv-file, -f`: Path to CSV file (default: 'Delhi_dailymean_summary.csv')
+- `--use-mean, -m`: Use mean values instead of minimum values for ranking
 
 **Output:**
-- Table showing start date, end date, minimum T, and minimum Twet for each period
-- Periods ranked by highest minimum values of the selected variable
+- Table showing start date, end date, min/mean T, and min/mean Twet for each period
+- Periods ranked by highest minimum or mean values of the selected variable
 
 ### 3. `weighted_day_ranking.py`
 
@@ -126,9 +129,14 @@ The project requires:
 python hottest_days.py
 ```
 
-### Find the hottest 7-day periods:
+### Find the hottest 7-day periods (minimum temperatures):
 ```bash
 python moving_window_analysis.py --window-size 7
+```
+
+### Find the hottest 7-day periods (mean temperatures):
+```bash
+python moving_window_analysis.py --window-size 7 --use-mean
 ```
 
 ### Find days with consistently high wet bulb temperatures:
@@ -143,9 +151,13 @@ python weighted_day_ranking.py --min-window-size 7 --max-window-size 30
 
 ### Compare different window sizes for temperature:
 ```bash
-python moving_window_analysis.py -w 3   # 3-day periods
-python moving_window_analysis.py -w 14  # 2-week periods
-python moving_window_analysis.py -w 30  # Monthly periods
+python moving_window_analysis.py -w 3   # 3-day periods (minimum)
+python moving_window_analysis.py -w 14  # 2-week periods (minimum)
+python moving_window_analysis.py -w 30  # Monthly periods (minimum)
+
+# Using mean values instead
+python moving_window_analysis.py -w 7 -m   # 7-day periods (mean)
+python moving_window_analysis.py -w 14 -m  # 2-week periods (mean)
 ```
 
 ## Key Findings
